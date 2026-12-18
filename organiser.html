@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Organizer - Post Homework</title>
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --bg: #f3f4f6;
+      --card: #ffffff;
+      --text: #1f2937;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      background: var(--card);
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+
+    h1, h2 {
+      text-align: center;
+      color: var(--primary);
+    }
+
+    /* Login Screen */
+    #loginScreen {
+      max-width: 400px;
+      margin: 50px auto;
+      background: var(--card);
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+      text-align: center;
+    }
+
+    #loginScreen input {
+      width: 100%;
+      padding: 10px;
+      margin: 15px 0;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      box-sizing: border-box;
+    }
+
+    #loginScreen button {
+      width: 100%;
+      padding: 10px;
+      background-color: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Input Form */
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    input, select, textarea, button {
+      padding: 10px 14px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+
+    .action-btn {
+      background-color: var(--primary);
+      color: white;
+      border: none;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .action-btn:hover {
+      background-color: #4338ca;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+
+    .logout-btn {
+      background-color: #ef4444;
+      color: white;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    
+    .success-msg {
+      background-color: #d1fae5;
+      color: #065f46;
+      padding: 10px;
+      border-radius: 6px;
+      text-align: center;
+      margin-bottom: 15px;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Organizer Login Screen -->
+<div id="loginScreen">
+  <h2>Organizer Portal</h2>
+  <p style="font-size: 14px; color: #6b7280;">Enter passcode to access posting tools.</p>
+  <input type="password" id="organizerPassword" placeholder="Enter Passcode">
+  <button onclick="loginOrganizer()">Login</button>
+</div>
+
+<!-- Posting Interface -->
+<div id="appContainer" class="container hidden">
+  <div class="top-bar">
+    <span style="font-weight: bold; color: #4f46e5;">Organizer Mode Active</span>
+    <button class="logout-btn" onclick="logoutOrganizer()">Logout</button>
+  </div>
+
+  <h1>Post Daily Homework</h1>
+  <div id="successAlert" class="success-msg hidden">Homework posted successfully!</div>
+
+  <form id="homeworkForm">
+    <div class="form-group">
+      <label for="assignedDate"><strong>Assigned Date:</strong></label>
+      <input type="date" id="assignedDate" required>
+
+      <label for="subject"><strong>Subject:</strong></label>
+      <select id="subject" required>
+        <option value="">Select Subject</option>
+        <option value="Heritage Tamil">Heritage Tamil</option>
+        <option value="English">English</option>
+        <option value="LAAC">LAAC</option>
+        <option value="CCS">CCS</option>
+        <option value="PCT">PCT</option>
+        <option value="BEE">BEE</option>
+        <option value="C">C</option>
+      </select>
+
+      <label for="taskDetails"><strong>Homework Details:</strong></label>
+      <textarea id="taskDetails" rows="3" placeholder="Enter complete homework instructions..." required></textarea>
+
+      <label for="dueDate"><strong>Submission Due Date:</strong></label>
+      <input type="date" id="dueDate" required>
+
+      <button type="submit" class="action-btn">Publish Homework</button>
+    </div>
+  </form>
+</div>
+
+<script>
+  const SECURE_TOKEN = "YWRtaW4xMjM="; // admin123
+
+  function loginOrganizer() {
+    const inputVal = document.getElementById('organizerPassword').value;
+    if (btoa(inputVal) === SECURE_TOKEN) {
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('appContainer').classList.remove('hidden');
+    } else {
+      alert("Incorrect Passcode!");
+    }
+  }
+
+  function logoutOrganizer() {
+    document.getElementById('loginScreen').classList.remove('hidden');
+    document.getElementById('appContainer').classList.add('hidden');
+    document.getElementById('organizerPassword').value = '';
+  }
+
+  const form = document.getElementById('homeworkForm');
+  form.addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    const newTask = {
+      id: Date.now(),
+      assignedDate: document.getElementById('assignedDate').value,
+      subject: document.getElementById('subject').value,
+      taskDetails: document.getElementById('taskDetails').value,
+      dueDate: document.getElementById('dueDate').value
+    };
+
+    let existingTasks = JSON.parse(localStorage.getItem('homeworkTasks')) || [];
+    existingTasks.push(newTask);
+    localStorage.setItem('homeworkTasks', JSON.stringify(existingTasks));
+
+    form.reset();
+    document.getElementById('assignedDate').valueAsDate = new Date();
+    document.getElementById('dueDate').value = '';
+    
+    const alertBox = document.getElementById('successAlert');
+    alertBox.classList.remove('hidden');
+    setTimeout(() => alertBox.classList.add('hidden'), 3000);
+  });
+
+  document.getElementById('assignedDate').valueAsDate = new Date();
+</script>
+
+</body>
+</html>
